@@ -3,6 +3,8 @@ using Application.Booking.Ports;
 using Application.Booking.Requests;
 using Application.Booking.Responses;
 using Application.Guest.Responses;
+using Application.Payment.Ports;
+using Application.Payment.Responses;
 using Domain.Booking.Exceptions;
 using Domain.Booking.Ports;
 using Domain.Guest.Ports;
@@ -16,13 +18,16 @@ namespace Application.Booking
         private readonly IBookingRepository _bookingRepository;
         private readonly IGuestRepository _guestRepository;
         private readonly IRoomRepository _roomRepository;
+        private readonly IPaymentProcessorFactory _paymentProcessorFactory;
         public BookingManager(IBookingRepository bookingRepository,
             IGuestRepository guestRepository,
-            IRoomRepository roomRepository)
+            IRoomRepository roomRepository,
+            IPaymentProcessorFactory paymentProcessorFactory)
         {
             _bookingRepository = bookingRepository;
             _guestRepository = guestRepository;
             _roomRepository = roomRepository;
+            _paymentProcessorFactory = paymentProcessorFactory;
         }
         public async Task<BookingResponse> CreateBooking(CreateBookingRequest request)
         {
@@ -84,5 +89,24 @@ namespace Application.Booking
                 Success = true,
             };
         }
+
+        public async Task<PaymentResponse> PayForBooking(PaymentRequestDto paymentRequestDto)
+        {
+            var paymentProcessor = _paymentProcessorFactory.GetPaymentProcessor(paymentRequestDto.PaymentProvider);
+            var response = await paymentProcessor.CapturePayment(paymentRequestDto.PaymentIntention);
+
+            if (response.Success)
+            {
+                return new PaymentResponse
+                {
+                    Success = true,
+                    Data = response.Data,
+                    Message = "Payment successfully"
+                };
+            }
+            return response;
+        }
+        
+
     }
 }

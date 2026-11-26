@@ -1,6 +1,7 @@
 ﻿using Application.Booking.DTO;
 using Application.Booking.Ports;
 using Application.Booking.Requests;
+using Application.Payment.Responses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers
@@ -46,6 +47,21 @@ namespace API.Controllers
                 return NotFound(result);
             }
             _logger.LogError("Error getting guest: {ErrorCode}", result.ErrorCode);
+            return BadRequest(500);
+        }
+
+        [HttpPost]
+        [Route("{bookingId}/pay")]
+        public async Task<ActionResult<PaymentResponse>> Pay(PaymentRequestDto paymentRequestDto, int bookingId)
+        {
+            paymentRequestDto.BookingId = bookingId;
+            var result = await _bookingManager.PayForBooking(paymentRequestDto);
+            if (result.Success) return Ok(result.Data);
+            if (result.ErrorCode == Application.Response.ErrorCodes.NOT_FOUND)
+            {
+                return NotFound(result);
+            }
+            _logger.LogError("Error paying booking: {ErrorCode}", result.ErrorCode);
             return BadRequest(500);
         }
     }

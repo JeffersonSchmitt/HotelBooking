@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Using Include="NUnit.Framework" />
+    <ProjectReference Include="..\..\..\Core\Application\Application.csproj" />
   </ItemGroup>
 
 </Project>
