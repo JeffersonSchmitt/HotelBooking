@@ -13,6 +13,7 @@ using Domain.Booking.Ports;
 using Domain.Guest.Ports;
 using Domain.Room.Ports;
 using Microsoft.EntityFrameworkCore;
+using Payment.Application;
 using Payment.Application.MercadoPago;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +29,7 @@ builder.Services.AddScoped<IBookingManager, BookingManager>();
 builder.Services.AddScoped<IGuestRepository, GuestRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
-builder.Services.AddScoped<IPaymentService, MercadoPagoAdapter>();
+builder.Services.AddScoped<IPaymentProcessor, MercadoPagoAdapter>();
 builder.Services.AddScoped<IPaymentProcessorFactory, PaymentProcessorFactory>();
 
 #endregion
