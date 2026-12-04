@@ -20,7 +20,11 @@ namespace Data.Booking
 
         Task<BookingEntity> IBookingRepository.GetBooking(int id)
         {
-            return _hotelDbContext.Bookings.Where(b => b.Id == id).FirstOrDefaultAsync();
+            return _hotelDbContext.Bookings
+                .Include(b => b.Room)
+                .Include(b => b.Guest)
+                .Where(b => b.Id == id)
+                .FirstAsync();
         }
     }
 }

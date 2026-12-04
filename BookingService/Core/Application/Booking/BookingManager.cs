@@ -106,7 +106,5 @@ namespace Application.Booking
             }
             return response;
         }
-        
-
     }
 }

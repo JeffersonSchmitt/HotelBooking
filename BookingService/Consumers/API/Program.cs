@@ -15,11 +15,13 @@ using Domain.Room.Ports;
 using Microsoft.EntityFrameworkCore;
 using Payment.Application;
 using Payment.Application.MercadoPago;
+using MediatR;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddMediatR(typeof(BookingManager));
 
 #region IoC
 builder.Services.AddScoped<IRoomManager, RoomManager>();
